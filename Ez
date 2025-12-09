@@ -199,7 +199,7 @@ Instance.new("UICorner", tabHolder).CornerRadius = UDim.new(0,14)
 local list = Instance.new("UIListLayout", tabHolder)
 list.Padding = UDim.new(0,8)
 
-local Tabs = {"SPAWM🌀","SET MONEY💸","SET REBIRTH🔥"}
+local Tabs = {"SPAWM🌀","SET MONEY💸","SET REBIRTH🔥","EVENT🎊"}
 local TabButtons = {}
 local TabPages = {}
 
@@ -272,12 +272,14 @@ traitBtn.Font = Enum.Font.Arcade
 traitBtn.TextSize = 20
 traitBtn.BackgroundColor3 = Color3.fromRGB(40,40,60)
 traitBtn.TextColor3 = Color3.new(1,1,1)
-Instance.new("UICorner", traitBtn).CornerRadius = UDim.new(0,14)----------------------------------------------------------------
+Instance.new("UICorner", traitBtn).CornerRadius = UDim.new(0,14)
+
+----------------------------------------------------------------
 -- TRAIT DROPDOWN LIST (BÊN CẠNH GUI, SCROLLABLE)
 ----------------------------------------------------------------
 local drop = Instance.new("ScrollingFrame", gui) -- parent là gui lớn để hiện bên cạnh
 drop.Size = UDim2.new(0.22,0,0.5,0)
-drop.Position = UDim2.new(0.78,0,0.2,0) -- kế bên GUI chính
+drop.Position = UDim2.new(0.78,0,0.2,0) -- kế bên GUI chính (trên phải)
 drop.BackgroundColor3 = Color3.fromRGB(25,25,35)
 drop.Visible = false
 drop.CanvasSize = UDim2.new(0,0,2,0) -- tự động scroll khi nhiều nút
@@ -417,7 +419,11 @@ Instance.new("UICorner", sendM).CornerRadius = UDim.new(0,14)
 
 sendM.MouseButton1Click:Connect(function()
 	local rf = ReplicatedStorage.Packages.Net:FindFirstChild("RF/AdminService/SetMoney")
-	if rf then rf:InvokeServer(tonumber(boxM.Text)) end
+	if rf then
+		local ok,err = pcall(function()
+			rf:InvokeServer(tonumber(boxM.Text) or 0)
+		end)
+	end
 end)
 
 ----------------------------------------------------------------
@@ -447,7 +453,114 @@ Instance.new("UICorner", sendR).CornerRadius = UDim.new(0,14)
 
 sendR.MouseButton1Click:Connect(function()
 	local rf = ReplicatedStorage.Packages.Net:FindFirstChild("RF/AdminService/GiveRebirth")
-	if rf then rf:InvokeServer(tonumber(boxR.Text)) end
+	if rf then
+		local ok,err = pcall(function()
+			rf:InvokeServer(tonumber(boxR.Text) or 0)
+		end)
+	end
+end)
+
+----------------------------------------------------------------
+-- EVENT TAB (THÊM)
+----------------------------------------------------------------
+local evt = TabPages["EVENT🎊"]
+
+-- DROPDOWN BUTTON (hiển thị lựa chọn)
+local eventBtn = Instance.new("TextButton", evt)
+eventBtn.Size = UDim2.new(0.96,0,0,50)
+eventBtn.Position = UDim2.new(0.02,0,0.18,0)
+eventBtn.Text = "Select Event ▼"
+eventBtn.Font = Enum.Font.Arcade
+eventBtn.TextSize = 20
+eventBtn.BackgroundColor3 = Color3.fromRGB(40,40,60)
+eventBtn.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", eventBtn).CornerRadius = UDim.new(0,14)
+
+-- DROPDOWN LIST (bên ngoài GUI, nhưng mình đặt thấp hơn trait dropdown để không chồng)
+local evtDrop = Instance.new("ScrollingFrame", gui)
+evtDrop.Size = UDim2.new(0.22,0,0.45,0)
+evtDrop.Position = UDim2.new(0.78,0,0.55,0) -- bên phải, dưới trait dropdown
+evtDrop.BackgroundColor3 = Color3.fromRGB(25,25,35)
+evtDrop.Visible = false
+evtDrop.CanvasSize = UDim2.new(0,0,3,0)
+evtDrop.ScrollBarThickness = 6
+Instance.new("UICorner", evtDrop).CornerRadius = UDim.new(0,14)
+
+local evtLayout = Instance.new("UIListLayout", evtDrop)
+evtLayout.Padding = UDim.new(0,6)
+
+local EVENT_LIST = {
+	"10B Visits","4th of July","Bombardiro Crocodilo","Chicleteira Bicicleteira","Crab Rave",
+	"La Vacca Saturno Saturnita","Los Matteos","Nyan Cats","Phase 1: Sleepy","Phase 2: Galaxy Introduction",
+	"Phase 3: Sammy's Base","Phase 4: Mygame43","Phase 5: Sammy Snap","Raining Tacos","Rap Concert",
+	"Sammyni Spyderini","Solar Flare","Tung Tung Attack","1MEvent","300K","Brazil","Bubblegum","Candy",
+	"Concert","DulDulDul","Extinct","FatSammy","Galaxy","Glitch","Matteo","Mexico","Molten","Pinata",
+	"Rain","Rainbow","Snow","Starfall","Stock","Strawberry","UFO","Water","YinYang","x4Event","x6Event","x8Event"
+}
+
+local selectedEvent = nil
+
+for _, evName in ipairs(EVENT_LIST) do
+	local b = Instance.new("TextButton", evtDrop)
+	b.Size = UDim2.new(1,-10,0,30)
+	b.Text = evName
+	b.Font = Enum.Font.Arcade
+	b.TextSize = 16
+	b.BackgroundColor3 = Color3.fromRGB(40,40,65)
+	b.TextColor3 = Color3.new(1,1,1)
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0,10)
+
+	b.MouseButton1Click:Connect(function()
+		selectedEvent = evName
+		eventBtn.Text = "Event: " .. evName
+		evtDrop.Visible = false
+	end)
+end
+
+-- BUTTON OPEN DROPDOWN
+local evtOpen = false
+eventBtn.MouseButton1Click:Connect(function()
+	evtOpen = not evtOpen
+	evtDrop.Visible = evtOpen
+end)
+
+----------------------------------------------------------------
+-- EXECUTE EVENT TOGGLE (button dạng toggle)
+----------------------------------------------------------------
+local execBtn = Instance.new("TextButton", evt)
+execBtn.Size = UDim2.new(0.96,0,0,50)
+execBtn.Position = UDim2.new(0.02,0,0.40,0)
+execBtn.Text = "EXECUTE EVENT: OFF"
+execBtn.Font = Enum.Font.Arcade
+execBtn.TextSize = 20
+execBtn.BackgroundColor3 = Color3.fromRGB(60,60,80)
+execBtn.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", execBtn).CornerRadius = UDim.new(0,14)
+
+local executing = false
+
+execBtn.MouseButton1Click:Connect(function()
+	if not selectedEvent then
+		execBtn.Text = "SELECT EVENT FIRST!"
+		task.wait(1)
+		execBtn.Text = executing and "EXECUTE EVENT: ON" or "EXECUTE EVENT: OFF"
+		return
+	end
+
+	executing = not executing
+	execBtn.Text = executing and "EXECUTE EVENT: ON" or "EXECUTE EVENT: OFF"
+	execBtn.BackgroundColor3 = executing and Color3.fromRGB(40,160,80) or Color3.fromRGB(60,60,80)
+
+	if executing then
+		pcall(function()
+			local rf = ReplicatedStorage.Packages.Net:FindFirstChild("RF/AdminService/StartEvent")
+			if rf then
+				-- Some servers expect a single string or a specific format. This attempts simple Invoke.
+				-- If server requires different args, adjust accordingly.
+				rf:InvokeServer(selectedEvent)
+			end
+		end)
+	end
 end)
 
 ----------------------------------------------------------------
